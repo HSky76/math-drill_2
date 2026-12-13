@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>연립방정식 집중 연산 드릴</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --sub-card: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --heading: #0f172a;
+    --muted: #64748b;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  [data-theme="sepia"] {
+    --primary: #b45309;
+    --primary-hover: #92400e;
+    --primary-soft: #fef3c7;
+    --bg: #f1eadc;
+    --card: #fbf7ee;
+    --sub-card: #f5efe2;
+    --border: #dfd4be;
+    --text: #3b3024;
+    --heading: #292017;
+    --muted: #6e5d4b;
+    --shadow: 0 2px 6px rgba(59, 48, 36, 0.06);
+  }
+
+  [data-theme="sage"] {
+    --primary: #15803d;
+    --primary-hover: #166534;
+    --primary-soft: #dcfce7;
+    --bg: #eef3ef;
+    --card: #f8fbf8;
+    --sub-card: #e5eee7;
+    --border: #cddbd0;
+    --text: #1c2e22;
+    --heading: #111f16;
+    --muted: #526b5a;
+    --shadow: 0 2px 6px rgba(28, 46, 34, 0.06);
+  }
+
+  [data-theme="dark"] {
+    --primary: #60a5fa;
+    --primary-hover: #3b82f6;
+    --primary-soft: #1e3a5f;
+    --bg: #121418;
+    --card: #1c1f26;
+    --sub-card: #16181e;
+    --border: #2d323e;
+    --text: #e2e8f0;
+    --heading: #f8fafc;
+    --muted: #94a3b8;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  /* 상단 헤더 & 4종 원형 컬러 팔레트 스킨 토글 */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-title h1 {
+    margin: 0 0 4px 0;
+    font-size: 1.5rem;
+    color: var(--heading);
+    letter-spacing: -0.02em;
+  }
+
+  .header-title p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .theme-pill-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  .theme-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    padding: 0;
+    outline: none;
+  }
+
+  .theme-swatch:hover {
+    transform: scale(1.12);
+  }
+
+  .theme-swatch.active {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--primary);
+  }
+
+  /* 알림 메시지 배너 (alert 대체) */
+  .notice-banner {
+    display: none;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  [data-theme="dark"] .notice-banner {
+    background: rgba(127, 29, 29, 0.35);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.4);
+  }
+
+  .notice-banner.show {
+    display: block;
+  }
+
+  /* 설정 패널 */
+  .control-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .control-section-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 10px;
+    letter-spacing: 0.03em;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .category-box {
+    background: var(--sub-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    transition: border-color 0.15s;
+  }
+
+  .category-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--heading);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .grade-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .sub-checkbox {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  .sub-checkbox:last-child {
+    margin-bottom: 0;
+  }
+
+  .sub-checkbox input {
+    margin-top: 4px;
+    margin-right: 8px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  /* 2차원 옵션: 특수해(부정·불능) 토글 바 */
+  .special-option-bar {
+    background: var(--sub-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .toggle-switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--heading);
+  }
+
+  .switch-wrap {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .switch-wrap input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #cbd5e1;
+    transition: 0.2s;
+    border-radius: 24px;
+  }
+
+  [data-theme="dark"] .switch-slider {
+    background-color: #334155;
+  }
+
+  .switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.2s;
+    border-radius: 50%;
+  }
+
+  .switch-wrap input:checked + .switch-slider {
+    background-color: var(--primary);
+  }
+
+  .switch-wrap input:checked + .switch-slider:before {
+    transform: translateX(18px);
+  }
+
+  .special-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 0.92rem;
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .btn {
+    background: var(--primary);
+    color: #ffffff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+
+  [data-theme="dark"] .btn {
+    color: #0f172a;
+  }
+
+  .btn:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-outline {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  [data-theme="dark"] .btn-outline {
+    color: var(--text);
+  }
+
+  .btn-outline:hover {
+    background: var(--sub-card);
+  }
+
+  .btn-print {
+    background: #1e293b;
+    color: #ffffff;
+  }
+
+  [data-theme="dark"] .btn-print {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .btn-print:hover {
+    opacity: 0.9;
+  }
+
+  /* 문제 카드 */
+  .problem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .problem-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .problem-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .problem-num {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--muted);
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .badge-lin2 { background: #dbeafe; color: #1e40af; }
+  .badge-lin3 { background: #dcfce7; color: #166534; }
+  .badge-quad2 { background: #f3e8ff; color: #6b21a8; }
+  .badge-special { background: #fef3c7; color: #92400e; }
+  .badge-vars { background: var(--sub-card); color: var(--muted); border: 1px solid var(--border); }
+
+  [data-theme="dark"] .badge-lin2 { background: rgba(30, 58, 138, 0.5); color: #93c5fd; }
+  [data-theme="dark"] .badge-lin3 { background: rgba(6, 78, 59, 0.5); color: #6ee7b7; }
+  [data-theme="dark"] .badge-quad2 { background: rgba(88, 28, 135, 0.5); color: #d8b4fe; }
+  [data-theme="dark"] .badge-special { background: rgba(120, 53, 15, 0.5); color: #fcd34d; }
+
+  .problem-prompt {
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  /* 연립방정식 중괄호 표현 */
+  .system-box {
+    display: inline-flex;
+    align-items: center;
+    margin: 6px 0 8px 4px;
+    font-family: 'Times New Roman', Georgia, serif;
+    font-size: 1.25rem;
+    color: var(--heading);
+  }
+
+  .system-brace {
+    font-weight: 300;
+    line-height: 1;
+    margin-right: 10px;
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .brace-2 { font-size: 3.1rem; }
+  .brace-3 { font-size: 4.5rem; }
+
+  .system-eqs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    letter-spacing: 0.4px;
+  }
+
+  .system-eqs sup {
+    font-size: 0.72em;
+  }
+
+  .answer-toggle {
+    margin-top: 10px;
+  }
+
+  .answer-box {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    background: var(--sub-card);
+    border-left: 4px solid var(--primary);
+    border-radius: 6px;
+  }
+
+  .answer-box.show {
+    display: block;
+  }
+
+  .answer-text {
+    font-family: 'Times New Roman', Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--heading);
+  }
+
+  .formula-hint {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.55;
+  }
+
+  /* 인쇄 전용 요소 */
+  .print-only-header, .print-only-answers {
+    display: none;
+  }
+
+  /* =========================================
+     A4 시험지 인쇄 전용 스타일 (@media print)
+     ========================================= */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 14mm 14mm 16mm 14mm;
+    }
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 0;
+      font-size: 10.5pt;
+    }
+    .container {
+      max-width: 100%;
+    }
+    header, .control-panel, .notice-banner, .answer-toggle, .answer-box, .badge-group {
+      display: none !important;
+    }
+
+    .print-only-header {
+      display: block;
+      border-bottom: 2px solid #000;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .print-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .print-title {
+      font-size: 15.5pt;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #000;
+    }
+    .print-meta {
+      font-size: 9.5pt;
+      color: #000;
+    }
+    .print-meta span {
+      display: inline-block;
+      margin-left: 16px;
+      border-bottom: 1px solid #333;
+      min-width: 88px;
+      padding-bottom: 2px;
+    }
+
+    .problem-list {
+      display: block;
+      column-count: 2;
+      column-gap: 28px;
+      column-rule: 1px solid #cbd5e1;
+    }
+    .problem-card {
+      background: #ffffff !important;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      margin-bottom: 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      min-height: 135px;
+    }
+    .problem-header {
+      margin-bottom: 2px;
+    }
+    .problem-num {
+      color: #000;
+      font-size: 10.5pt;
+    }
+    .problem-prompt {
+      color: #000;
+      font-size: 9.5pt;
+      margin-bottom: 4px;
+    }
+    .system-box {
+      font-size: 11pt;
+      color: #000;
+    }
+    .system-brace {
+      color: #000;
+    }
+    .brace-2 { font-size: 2.6rem; }
+    .brace-3 { font-size: 3.8rem; }
+
+    .print-only-answers {
+      display: block;
+      page-break-before: always;
+      break-before: page;
+    }
+    .print-ans-title {
+      font-size: 14pt;
+      font-weight: 800;
+      border-bottom: 2px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      color: #000;
+    }
+    .print-ans-grid {
+      column-count: 2;
+      column-gap: 24px;
+    }
+    .print-ans-item {
+      break-inside: avoid;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 9.5pt;
+      color: #000;
+    }
+    .print-ans-val {
+      font-family: 'Times New Roman', Georgia, serif;
+      font-weight: bold;
+      font-size: 10.5pt;
+    }
+    .print-ans-hint {
+      color: #334155;
+      font-size: 8.5pt;
+      margin-top: 2px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 14px;
+    }
+    .problem-card {
+      padding: 16px;
+    }
+    .system-box {
+      font-size: 1.15rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 화면용 상단 헤더 & 4종 색상 스킨 토글 -->
+  <header>
+    <div class="header-title">
+      <h1>연립방정식 연산 드릴</h1>
+      <p>이원일차 · 삼원일차 · 이원이차 및 특수해(부정·불능) 다양한 문자 출제</p>
+    </div>
+
+    <div class="theme-pill-group" title="화면 색상 테마 변경">
+      <button type="button" class="theme-swatch active" data-set-theme="light" onclick="setTheme('light')"
+        style="background-color:#ffffff; border:1.5px solid #cbd5e1;" title="라이트(화이트) 테마"></button>
+      <button type="button" class="theme-swatch" data-set-theme="sepia" onclick="setTheme('sepia')"
+        style="background-color:#f5f0e6; border:1.5px solid #d97706;" title="미색(Sepia) 테마"></button>
+      <button type="button" class="theme-swatch" data-set-theme="sage" onclick="setTheme('sage')"
+        style="background-color:#dcece0; border:1.5px solid #15803d;" title="세이지(Sage) 테마"></button>
+      <button type="button" class="theme-swatch" data-set-theme="dark" onclick="setTheme('dark')"
+        style="background-color:#0f172a; border:1.5px solid #64748b;" title="다크 테마"></button>
+    </div>
+  </header>
+
+  <!-- 안내 배너 -->
+  <div id="notice-banner" class="notice-banner"></div>
+
+  <!-- 인쇄 전용 시험지 머리말 -->
+  <div class="print-only-header">
+    <div class="print-title-row">
+      <div class="print-title">연립방정식 집중 연산 평가</div>
+      <div class="print-meta">
+        <span>날짜:</span>
+        <span>이름:</span>
+        <span>점수: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; / </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 출제 옵션 패널 -->
+  <div class="control-panel">
+    <div class="control-section-label">1. 방정식 유형 선택</div>
+    <div class="category-grid">
+      <div class="category-box">
+        <div class="category-title">
+          <span>이원일차연립방정식</span>
+          <span class="grade-tag">중2 · 공통</span>
+        </div>
+        <label class="sub-checkbox">
+          <input type="checkbox" id="chk-lin2" checked>
+          <span>미지수가 2개인 연립일차방정식 (가감법 · 대입법)</span>
+        </label>
+      </div>
+
+      <div class="category-box">
+        <div class="category-title">
+          <span>삼원일차연립방정식</span>
+          <span class="grade-tag">고1</span>
+        </div>
+        <label class="sub-checkbox">
+          <input type="checkbox" id="chk-lin3" checked>
+          <span>미지수가 3개인 연립일차방정식</span>
+        </label>
+      </div>
+
+      <div class="category-box">
+        <div class="category-title">
+          <span>이원이차연립방정식</span>
+          <span class="grade-tag">고1</span>
+        </div>
+        <label class="sub-checkbox">
+          <input type="checkbox" id="chk-quad-lin" checked>
+          <span>일차식 + 이차식 (대입형)</span>
+        </label>
+        <label class="sub-checkbox">
+          <input type="checkbox" id="chk-quad-quad" checked>
+          <span>이차식 + 이차식 (인수분해 · 대칭식)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="control-section-label">2. 해의 조건 옵션</div>
+    <div class="special-option-bar">
+      <label class="toggle-switch-label">
+        <span class="switch-wrap">
+          <input type="checkbox" id="chk-special" checked>
+          <span class="switch-slider"></span>
+        </span>
+        <span>부정(해가 무수히 많다) · 불능(해가 없다) 문제 포함</span>
+      </label>
+      <span class="special-desc">활성화 시 일차연립방정식 문항에 특수해 유형이 혼합 출제됩니다</span>
+    </div>
+
+    <div class="action-bar">
+      <div>
+        <label for="q-count" style="font-weight:600; margin-right:8px;">문항 수:</label>
+        <select id="q-count">
+          <option value="6">6문항 (1쪽 여유)</option>
+          <option value="8" selected>8문항 (1쪽 2단 맞춤)</option>
+          <option value="12">12문항</option>
+          <option value="16">16문항 (2쪽 2단 맞춤)</option>
+        </select>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-outline" onclick="toggleAllAnswers()">전체 정답 열기/닫기</button>
+        <button class="btn" onclick="generateProblems()">새 문제 출제하기</button>
+        <button class="btn btn-print" onclick="window.print()">시험지 인쇄 / PDF 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 문제 카드 목록 -->
+  <div id="problem-list" class="problem-list"></div>
+
+  <!-- 인쇄 전용 정답지 -->
+  <div class="print-only-answers">
+    <div class="print-ans-title">정답 및 풀이 가이드</div>
+    <div id="print-ans-list" class="print-ans-grid"></div>
+  </div>
+</div>
+
+<script>
+const THEME_KEY = 'sys_eq_drill_theme';
+
+/* 테마 전환 및 저장 */
+function setTheme(themeName, save = true) {
+  const valid = ['light', 'sepia', 'sage', 'dark'];
+  const t = valid.includes(themeName) ? themeName : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.querySelectorAll('.theme-swatch').forEach(el => {
+    el.classList.toggle('active', el.dataset.setTheme === t);
+  });
+  if (save) {
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  }
+}
+
+/* 배너 알림 표시 */
+function showNotice(msg) {
+  const el = document.getElementById('notice-banner');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function hideNotice() {
+  const el = document.getElementById('notice-banner');
+  el.classList.remove('show');
+}
+
+/* 기본 수학 헬퍼 */
+function randInt(min, max) {
+  let n = 0;
+  while (n === 0) {
+    n = Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  return n;
+}
+
+function randRange(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* =========================================================
+   미지수 문자 풀 (2변수 / 3변수 다양화)
+   ========================================================= */
+const VAR_PAIRS_2 = [
+  ['x', 'y'],
+  ['a', 'b'],
+  ['p', 'q'],
+  ['m', 'n'],
+  ['u', 'v'],
+  ['s', 't'],
+  ['α', 'β']
+];
+
+const VAR_TRIPLES_3 = [
+  ['x', 'y', 'z'],
+  ['a', 'b', 'c'],
+  ['p', 'q', 'r'],
+  ['u', 'v', 'w'],
+  ['l', 'm', 'n']
+];
+
+function pickVarPair() {
+  return VAR_PAIRS_2[Math.floor(Math.random() * VAR_PAIRS_2.length)];
+}
+
+function pickVarTriple() {
+  return VAR_TRIPLES_3[Math.floor(Math.random() * VAR_TRIPLES_3.length)];
+}
+
+/* 대칭식에서 사용할 보조 치환 문자 선택 (문제 문자와 겹치지 않도록 보장) */
+function pickAuxVars(v1, v2) {
+  if ((v1 === 'u' && v2 === 'v') || v1 === 'u' || v2 === 'u' || v1 === 'v' || v2 === 'v') {
+    return ['s', 't'];
+  }
+  return ['u', 'v'];
+}
+
+/* 대칭식에서 근의 공식용 보조 이차방정식 문자 선택 (문제 문자와 겹치지 않도록 보장) */
+function pickQuadAuxVar(v1, v2) {
+  if (v1 === 't' || v2 === 't') return 'k';
+  return 't';
+}
+
+/* 항 포맷팅: [ [계수, 'x'], [계수, 'y'] ... ] -> 깔끔한 수식 문자열 */
+function formatLinearLHS(terms) {
+  let str = "";
+  let isFirst = true;
+  for (const [coeff, varName] of terms) {
+    if (coeff === 0) continue;
+    const absC = Math.abs(coeff);
+    const numStr = absC === 1 ? "" : `${absC}`;
+    if (isFirst) {
+      str += (coeff < 0 ? "-" : "") + numStr + varName;
+      isFirst = false;
+    } else {
+      str += (coeff > 0 ? " + " : " - ") + numStr + varName;
+    }
+  }
+  return str || "0";
+}
+
+function sConst(n) {
+  if (n === 0) return "";
+  return n > 0 ? ` + ${n}` : ` - ${Math.abs(n)}`;
+}
+
+function renderSystemHTML(eqs) {
+  const braceCls = eqs.length === 3 ? "brace-3" : "brace-2";
+  const lines = eqs.map(e => `<div>${e}</div>`).join("");
+  return `<div class="system-box"><span class="system-brace ${braceCls}">{</span><div class="system-eqs">${lines}</div></div>`;
+}
+
+/* =========================================================
+   1. 이원일차연립방정식 (일반해)
+   ========================================================= */
+function genLinear2Normal() {
+  const [v1, v2] = pickVarPair();
+  const val1 = randRange(-6, 6);
+  const val2 = randRange(-6, 6);
+
+  let a1, b1, a2, b2;
+  do {
+    a1 = randInt(-4, 4);
+    b1 = randInt(-4, 4);
+    a2 = randInt(-4, 4);
+    b2 = randInt(-4, 4);
+  } while (a1 * b2 - a2 * b1 === 0);
+
+  const c1 = a1 * val1 + b1 * val2;
+  const c2 = a2 * val1 + b2 * val2;
+
+  const eq1 = `${formatLinearLHS([[a1, v1], [b1, v2]])} = ${c1}`;
+  const eq2 = `${formatLinearLHS([[a2, v1], [b2, v2]])} = ${c2}`;
+
+  return {
+    badges: [
+      { text: '이원일차', cls: 'badge-lin2' },
+      { text: `미지수 ${v1}, ${v2}`, cls: 'badge-vars' }
+    ],
+    prompt: `다음 ${v1}, ${v2}에 대한 연립방정식을 푸시오.`,
+    qHtml: renderSystemHTML([eq1, eq2]),
+    a: `${v1} = ${val1}, ${v2} = ${val2}`,
+    hint: `가감법 또는 대입법으로 한 미지수를 소거 (계수 비교: ${v1}계수 ${a1}, ${a2} / ${v2}계수 ${b1}, ${b2})`
+  };
+}
+
+/* =========================================================
+   1-S. 이원일차연립방정식 특수해 (부정 / 불능)
+   ========================================================= */
+function genLinear2Special() {
+  const [v1, v2] = pickVarPair();
+  const isInfinite = Math.random() < 0.5;
+  const a1 = randInt(-3, 3);
+  const b1 = randInt(-3, 3);
+  const c1 = randRange(-7, 7);
+  let k = randInt(-3, 3);
+  if (k === 1) k = -2;
+
+  const a2 = a1 * k;
+  const b2 = b1 * k;
+  let c2 = c1 * k;
+  if (!isInfinite) {
+    c2 += randInt(-4, 4);
+  }
+
+  const eq1 = `${formatLinearLHS([[a1, v1], [b1, v2]])} = ${c1}`;
+  const eq2 = `${formatLinearLHS([[a2, v1], [b2, v2]])} = ${c2}`;
+
+  if (isInfinite) {
+    return {
+      badges: [
+        { text: '이원일차', cls: 'badge-lin2' },
+        { text: '특수해 · 부정', cls: 'badge-special' },
+        { text: `미지수 ${v1}, ${v2}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}에 대한 연립방정식의 해를 구하시오. (단, 특수한 경우 그 이유를 밝히시오.)`,
+      qHtml: renderSystemHTML([eq1, eq2]),
+      a: '해가 무수히 많다 (부정)',
+      hint: `두 번째 식이 첫 번째 식의 ${k}배와 완전히 일치하므로 (${v1}, ${v2}의 계수 비와 상수항의 비가 모두 1 : ${k}로 동일) 두 직선이 일치함`
+    };
+  } else {
+    return {
+      badges: [
+        { text: '이원일차', cls: 'badge-lin2' },
+        { text: '특수해 · 불능', cls: 'badge-special' },
+        { text: `미지수 ${v1}, ${v2}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}에 대한 연립방정식의 해를 구하시오. (단, 특수한 경우 그 이유를 밝히시오.)`,
+      qHtml: renderSystemHTML([eq1, eq2]),
+      a: '해가 없다 (불능)',
+      hint: `${v1}, ${v2}의 계수 비는 1 : ${k}로 같으나 상수항의 비가 다르므로 한 미지수를 소거하면 0 = k (k ≠ 0) 꼴의 모순이 발생함`
+    };
+  }
+}
+
+/* =========================================================
+   2. 삼원일차연립방정식 (일반해)
+   ========================================================= */
+function genLinear3Normal() {
+  const [v1, v2, v3] = pickVarTriple();
+  const val1 = randRange(-4, 4);
+  const val2 = randRange(-4, 4);
+  const val3 = randRange(-4, 4);
+
+  let a1, b1, c1, a2, b2, c2, a3, b3, c3, det;
+  do {
+    a1 = randInt(-2, 2); b1 = randInt(-2, 2); c1 = randInt(-2, 2);
+    a2 = randInt(-2, 2); b2 = randInt(-2, 2); c2 = randRange(-2, 2);
+    a3 = randRange(-2, 2); b3 = randInt(-2, 2); c3 = randInt(-2, 2);
+    det = a1*(b2*c3 - b3*c2) - b1*(a2*c3 - a3*c2) + c1*(a2*b3 - a3*b2);
+  } while (det === 0);
+
+  const d1 = a1*val1 + b1*val2 + c1*val3;
+  const d2 = a2*val1 + b2*val2 + c2*val3;
+  const d3 = a3*val1 + b3*val2 + c3*val3;
+
+  const eq1 = `${formatLinearLHS([[a1, v1], [b1, v2], [c1, v3]])} = ${d1}`;
+  const eq2 = `${formatLinearLHS([[a2, v1], [b2, v2], [c2, v3]])} = ${d2}`;
+  const eq3 = `${formatLinearLHS([[a3, v1], [b3, v2], [c3, v3]])} = ${d3}`;
+
+  return {
+    badges: [
+      { text: '삼원일차', cls: 'badge-lin3' },
+      { text: `미지수 ${v1}, ${v2}, ${v3}`, cls: 'badge-vars' }
+    ],
+    prompt: `다음 ${v1}, ${v2}, ${v3}에 대한 연립방정식을 푸시오.`,
+    qHtml: renderSystemHTML([eq1, eq2, eq3]),
+    a: `${v1} = ${val1}, ${v2} = ${val2}, ${v3} = ${val3}`,
+    hint: `세 식 중 두 쌍을 골라 같은 미지수 하나(예: ${v3})를 소거하여 ${v1}, ${v2}에 대한 이원일차연립방정식으로 변환`
+  };
+}
+
+/* =========================================================
+   2-S. 삼원일차연립방정식 특수해 (부정 / 불능)
+   ========================================================= */
+function genLinear3Special() {
+  const [v1, v2, v3] = pickVarTriple();
+  const isInfinite = Math.random() < 0.5;
+  const a1 = randInt(-2, 2), b1 = randInt(-2, 2), c1 = randInt(-2, 2);
+  const d1 = randRange(-5, 5);
+
+  let a2, b2, c2;
+  do {
+    a2 = randInt(-2, 2); b2 = randInt(-2, 2); c2 = randInt(-2, 2);
+  } while (a1*b2 === a2*b1 && b1*c2 === b2*c1);
+  const d2 = randRange(-5, 5);
+
+  const sign = Math.random() < 0.5 ? 1 : -1;
+  const a3 = a1 + sign * a2;
+  const b3 = b1 + sign * b2;
+  const c3 = c1 + sign * c2;
+  if (a3 === 0 && b3 === 0 && c3 === 0) return genLinear3Special();
+
+  let d3 = d1 + sign * d2;
+  if (!isInfinite) {
+    d3 += randInt(-3, 3);
+  }
+
+  const eqs = shuffle([
+    `${formatLinearLHS([[a1, v1], [b1, v2], [c1, v3]])} = ${d1}`,
+    `${formatLinearLHS([[a2, v1], [b2, v2], [c2, v3]])} = ${d2}`,
+    `${formatLinearLHS([[a3, v1], [b3, v2], [c3, v3]])} = ${d3}`
+  ]);
+
+  if (isInfinite) {
+    return {
+      badges: [
+        { text: '삼원일차', cls: 'badge-lin3' },
+        { text: '특수해 · 부정', cls: 'badge-special' },
+        { text: `미지수 ${v1}, ${v2}, ${v3}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}, ${v3}에 대한 연립방정식의 해를 구하시오. (단, 특수한 경우 그 이유를 밝히시오.)`,
+      qHtml: renderSystemHTML(eqs),
+      a: '해가 무수히 많다 (부정)',
+      hint: `한 미지수(예: ${v3})를 소거해 두 미지수(${v1}, ${v2})의 연립방정식으로 줄이면 두 식이 상수배로 완전히 일치함`
+    };
+  } else {
+    return {
+      badges: [
+        { text: '삼원일차', cls: 'badge-lin3' },
+        { text: '특수해 · 불능', cls: 'badge-special' },
+        { text: `미지수 ${v1}, ${v2}, ${v3}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}, ${v3}에 대한 연립방정식의 해를 구하시오. (단, 특수한 경우 그 이유를 밝히시오.)`,
+      qHtml: renderSystemHTML(eqs),
+      a: '해가 없다 (불능)',
+      hint: `한 미지수(예: ${v3})를 소거하면 좌변은 같거나 상수배인데 우변 상수항이 모순(0 = k, k ≠ 0)이 됨`
+    };
+  }
+}
+
+/* =========================================================
+   3-A. 이원이차연립방정식 (일차식 + 이차식)
+   ========================================================= */
+function genQuadLinear() {
+  const [v1, v2] = pickVarPair();
+  const auxVar = pickQuadAuxVar(v1, v2);
+  const subType = randRange(1, 3);
+
+  if (subType === 1) {
+    // 원형 합: v1 + v2 = S, v1^2 + v2^2 = R
+    const n1 = randInt(-4, 4);
+    let n2 = randInt(-4, 4);
+    while (n2 === n1) n2 = randInt(-4, 4);
+
+    const rSq = n1 * n1 + n2 * n2;
+    const eq1 = `${v1} + ${v2} = ${n1 + n2}`;
+    const eq2 = `${v1}<sup>2</sup> + ${v2}<sup>2</sup> = ${rSq}`;
+
+    return {
+      badges: [
+        { text: '이원이차 · 일차+이차', cls: 'badge-quad2' },
+        { text: `미지수 ${v1}, ${v2}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}에 대한 연립방정식을 푸시오.`,
+      qHtml: renderSystemHTML([eq1, eq2]),
+      a: `(${v1} = ${n1}, ${v2} = ${n2}) 또는 (${v1} = ${n2}, ${v2} = ${n1})`,
+      hint: `${v2} = ${n1 + n2} - ${v1} 로 정리하여 ${v1}² + ${v2}² = ${rSq} 에 대입`
+    };
+  } else if (subType === 2) {
+    // 합과 곱: v1 + v2 = S, v1*v2 = P
+    const n1 = randInt(-4, 4);
+    let n2 = randInt(-4, 4);
+    while (n2 === n1) n2 = randInt(-4, 4);
+
+    const eq1 = `${v1} + ${v2} = ${n1 + n2}`;
+    const eq2 = `${v1}${v2} = ${n1 * n2}`;
+
+    return {
+      badges: [
+        { text: '이원이차 · 일차+이차', cls: 'badge-quad2' },
+        { text: `미지수 ${v1}, ${v2}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}에 대한 연립방정식을 푸시오.`,
+      qHtml: renderSystemHTML([eq1, eq2]),
+      a: `(${v1} = ${n1}, ${v2} = ${n2}) 또는 (${v1} = ${n2}, ${v2} = ${n1})`,
+      hint: `${v2} = ${n1 + n2} - ${v1} 를 ${v1}${v2} = ${n1 * n2} 에 대입 (또는 이차방정식 ${auxVar}² - ${n1 + n2}${auxVar} + ${n1 * n2} = 0 의 두 근)`
+    };
+  } else {
+    // 일반 일차식 a*v1 + b*v2 = c 와 포물선형 p*v1^2 - q*v2 = r
+    const a = randInt(-2, 2);
+    const b = randInt(-2, 2);
+    const x1 = randRange(-3, 3);
+    const y1 = randRange(-3, 3);
+    const c = a * x1 + b * y1;
+
+    const t = randInt(-2, 2);
+    const x2 = x1 + b * t;
+    const y2 = y1 - a * t;
+
+    const p = randInt(-2, 2);
+    const r1 = p * x1 * x1;
+    const r2 = p * x2 * x2;
+
+    if (y1 === y2 || (r2 - r1) % (y2 - y1) !== 0) {
+      return genQuadLinear();
+    }
+
+    const q = (r2 - r1) / (y2 - y1);
+    const r = r1 - q * y1;
+
+    const eq1 = `${formatLinearLHS([[a, v1], [b, v2]])} = ${c}`;
+    const eq2 = `${formatLinearLHS([[p, `${v1}<sup>2</sup>`], [-q, v2]])} = ${r}`;
+
+    return {
+      badges: [
+        { text: '이원이차 · 일차+이차', cls: 'badge-quad2' },
+        { text: `미지수 ${v1}, ${v2}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}에 대한 연립방정식을 푸시오.`,
+      qHtml: renderSystemHTML([eq1, eq2]),
+      a: `(${v1} = ${x1}, ${v2} = ${y1}) 또는 (${v1} = ${x2}, ${v2} = ${y2})`,
+      hint: `일차식을 한 문자에 관하여 정리한 뒤 이차식에 대입하여 ${v1}에 대한 이차방정식 풀이`
+    };
+  }
+}
+
+/* =========================================================
+   3-B. 이원이차연립방정식 (이차식 + 이차식: 인수분해형 & 대칭식)
+   ========================================================= */
+function genQuadQuad() {
+  const [v1, v2] = pickVarPair();
+  const mode = randRange(1, 2);
+
+  if (mode === 1) {
+    // 유형 1: 인수분해형 (v1 - k1*v2)(v1 - k2*v2) = 0 과 v1^2 + v2^2 = R
+    const k1 = randInt(-2, 2);
+    let k2 = randInt(-2, 2);
+    while (k2 === k1) k2 = randInt(-2, 2);
+
+    const eq1 = formatLinearLHS([
+      [1, `${v1}<sup>2</sup>`],
+      [-(k1 + k2), `${v1}${v2}`],
+      [k1 * k2, `${v2}<sup>2</sup>`]
+    ]) + ' = 0';
+
+    const t1 = randInt(1, 2);
+    const R = (k1 * k1 + 1) * t1 * t1;
+    const eq2 = `${v1}<sup>2</sup> + ${v2}<sup>2</sup> = ${R}`;
+
+    const sols = [
+      `(${v1} = ${k1 * t1}, ${v2} = ${t1})`,
+      `(${v1} = ${-k1 * t1}, ${v2} = ${-t1})`
+    ];
+
+    const denom = k2 * k2 + 1;
+    if (R % denom === 0 && Math.sqrt(R / denom) % 1 === 0) {
+      const t2 = Math.sqrt(R / denom);
+      sols.push(
+        `(${v1} = ${k2 * t2}, ${v2} = ${t2})`,
+        `(${v1} = ${-k2 * t2}, ${v2} = ${-t2})`
+      );
+    } else {
+      const k2Prefix = k2 === 1 ? '' : (k2 === -1 ? '-' : k2);
+      sols.push(`(${v1} = ±${k2Prefix}√(${R}/${denom}), ${v2} = ±√(${R}/${denom}))`);
+    }
+
+    return {
+      badges: [
+        { text: '이원이차 · 인수분해형', cls: 'badge-quad2' },
+        { text: `미지수 ${v1}, ${v2}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}에 대한 연립방정식을 푸시오.`,
+      qHtml: renderSystemHTML([eq1, eq2]),
+      a: sols.join(', '),
+      hint: `첫 번째 식을 (${v1}${sConst(-k1)}${v2})(${v1}${sConst(-k2)}${v2}) = 0 으로 인수분해하여 두 개의 (일차식+이차식) 연립방정식으로 분리`
+    };
+  } else {
+    // 유형 2: 대칭식 (v1^2 + v2^2 = A, v1 + v2 + v1*v2 = B)
+    const [auxU, auxV] = pickAuxVars(v1, v2);
+    const auxT = pickQuadAuxVar(v1, v2);
+
+    const x1 = randInt(-3, 4);
+    let y1 = randInt(-3, 4);
+    while (y1 === x1) y1 = randInt(-3, 4);
+
+    const u = x1 + y1;
+    const v = x1 * y1;
+    const sqSum = u * u - 2 * v;
+    const sumProd = u + v;
+
+    const u2 = -2 - u;
+    const v2 = sumProd - u2;
+    const disc2 = u2 * u2 - 4 * v2;
+
+    const eq1 = `${v1}<sup>2</sup> + ${v2}<sup>2</sup> = ${sqSum}`;
+    const eq2 = `${v1} + ${v2} + ${v1}${v2} = ${sumProd}`;
+
+    let ans = `(${v1} = ${x1}, ${v2} = ${y1}), (${v1} = ${y1}, ${v2} = ${x1})`;
+    if (disc2 > 0 && Math.sqrt(disc2) % 1 === 0) {
+      const x2 = (u2 + Math.sqrt(disc2)) / 2;
+      const y2 = (u2 - Math.sqrt(disc2)) / 2;
+      if (x2 === y2) {
+        ans += `, (${v1} = ${x2}, ${v2} = ${y2})`;
+      } else {
+        ans += `, (${v1} = ${x2}, ${v2} = ${y2}), (${v1} = ${y2}, ${v2} = ${x2})`;
+      }
+    } else if (disc2 === 0 && u2 % 2 === 0) {
+      ans += `, (${v1} = ${u2 / 2}, ${v2} = ${u2 / 2})`;
+    } else {
+      ans += ` (단, ${v1} + ${v2} = ${u2}, ${v1}${v2} = ${v2} 인 경우 허근 또는 무리근 추가 가능)`;
+    }
+
+    return {
+      badges: [
+        { text: '이원이차 · 대칭식', cls: 'badge-quad2' },
+        { text: `미지수 ${v1}, ${v2}`, cls: 'badge-vars' }
+      ],
+      prompt: `다음 ${v1}, ${v2}에 대한 연립방정식을 푸시오.`,
+      qHtml: renderSystemHTML([eq1, eq2]),
+      a: ans,
+      hint: `${v1} + ${v2} = ${auxU}, ${v1}${v2} = ${auxV} 로 치환하면 ${auxU}² - 2${auxV} = ${sqSum}, ${auxU} + ${auxV} = ${sumProd} 으로 ${auxU}, ${auxV}를 먼저 구한 뒤 ${auxT}² - ${auxU}${auxT} + ${auxV} = 0 의 두 근 계산`
+    };
+  }
+}
+
+/* =========================================================
+   문제 일괄 출제 엔진
+   ========================================================= */
+let allShown = false;
+
+function generateProblems() {
+  const useLin2 = document.getElementById('chk-lin2').checked;
+  const useLin3 = document.getElementById('chk-lin3').checked;
+  const useQuadLin = document.getElementById('chk-quad-lin').checked;
+  const useQuadQuad = document.getElementById('chk-quad-quad').checked;
+  const includeSpecial = document.getElementById('chk-special').checked;
+
+  const pool = [];
+
+  if (useLin2) {
+    pool.push(genLinear2Normal);
+    pool.push(genLinear2Normal);
+    if (includeSpecial) pool.push(genLinear2Special);
+  }
+  if (useLin3) {
+    pool.push(genLinear3Normal);
+    pool.push(genLinear3Normal);
+    if (includeSpecial) pool.push(genLinear3Special);
+  }
+  if (useQuadLin) {
+    pool.push(genQuadLinear);
+  }
+  if (useQuadQuad) {
+    pool.push(genQuadQuad);
+  }
+
+  if (pool.length === 0) {
+    showNotice('최소 한 가지 이상의 방정식 유형을 선택해 주세요.');
+    return;
+  }
+  hideNotice();
+
+  const count = parseInt(document.getElementById('q-count').value, 10);
+  const listEl = document.getElementById('problem-list');
+  const printAnsEl = document.getElementById('print-ans-list');
+
+  listEl.innerHTML = '';
+  printAnsEl.innerHTML = '';
+  allShown = false;
+
+  for (let i = 1; i <= count; i++) {
+    const genFn = pool[Math.floor(Math.random() * pool.length)];
+    const item = genFn();
+
+    const badgesHtml = item.badges
+      .map(b => `<span class="badge ${b.cls}">${b.text}</span>`)
+      .join('');
+
+    const card = document.createElement('div');
+    card.className = 'problem-card';
+    card.innerHTML = `
+      <div class="problem-header">
+        <span class="problem-num">${i}.</span>
+        <div class="badge-group">${badgesHtml}</div>
+      </div>
+      <div class="problem-prompt">${item.prompt}</div>
+      ${item.qHtml}
+      <div class="answer-toggle">
+        <button class="btn btn-outline" style="padding:6px 12px; font-size:0.84rem;" onclick="toggleSingleAnswer(this)">정답 및 풀이 보기</button>
+      </div>
+      <div class="answer-box">
+        <div class="answer-text">정답: ${item.a}</div>
+        <div class="formula-hint">${item.hint}</div>
+      </div>
+    `;
+    listEl.appendChild(card);
+
+    const ansItem = document.createElement('div');
+    ansItem.className = 'print-ans-item';
+    ansItem.innerHTML = `
+      <div><strong>${i}번.</strong> <span class="print-ans-val">${item.a}</span></div>
+      <div class="print-ans-hint">${item.hint}</div>
+    `;
+    printAnsEl.appendChild(ansItem);
+  }
+}
+
+function toggleSingleAnswer(btn) {
+  const box = btn.parentElement.nextElementSibling;
+  const isShown = box.classList.toggle('show');
+  btn.textContent = isShown ? '정답 숨기기' : '정답 및 풀이 보기';
+}
+
+function toggleAllAnswers() {
+  const boxes = document.querySelectorAll('.answer-box');
+  const btns = document.querySelectorAll('.answer-toggle button');
+  allShown = !allShown;
+  boxes.forEach(box => box.classList.toggle('show', allShown));
+  btns.forEach(btn => {
+    btn.textContent = allShown ? '정답 숨기기' : '정답 및 풀이 보기';
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem(THEME_KEY) || 'light';
+  setTheme(saved, false);
+  generateProblems();
+});
+</script>
+
+</body>
+</html>
